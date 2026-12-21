@@ -48,6 +48,7 @@ content.db
 .auth-xhs/
 .auth-linkedin/
 .auth-wechat-channels/
+.auth-x/
 .debug/
 
 # Editor / IDE

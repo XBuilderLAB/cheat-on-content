@@ -97,6 +97,7 @@ allowed-tools: Bash(*), Read, Edit, Write, Glob, Grep, Skill
 | `xhs` | `adapters/perf-data/xhs-explore/` | `bash <adapters-dir>/xhs-explore/run.sh <note_id> <video_folder>` |
 | `linkedin` | `adapters/perf-data/linkedin-session/` | `bash <adapters-dir>/linkedin-session/run.sh <activity_id> <video_folder>` |
 | `wechat_channels` | `adapters/perf-data/wechat-channels/` | `bash <adapters-dir>/wechat-channels/run.sh <post_id> <video_folder>` |
+| `twitter`（或 `x`） | `adapters/perf-data/x-session/` | `bash <adapters-dir>/x-session/run.sh <tweet_url_or_id> <video_folder>` |
 | `youtube` | `adapters/perf-data/youtube-data-api/`（planned — batch 3, not yet available） | 调 YouTube Data API（需 API key） |
 | `bilibili` | `adapters/perf-data/bilibili-stat/` | `bash <adapters-dir>/bilibili-stat/run.sh <bvid> <video_folder>` |
 | 其他 | 无 adapter | 优雅降级到 Path A |
@@ -126,6 +127,13 @@ allowed-tools: Bash(*), Read, Edit, Write, Glob, Grep, Skill
 - 不存在登录态时，提示先运行 `python <adapter>/review.py login` 并扫码；登录态只保存在内容项目本地
 - adapter 输出 `report.md`，但不落盘原始响应、请求体、完整后台 URL、后台截图、页面文本、评论者昵称或内部用户 ID
 - 找不到目标作品或 adapter 失败时，非 0 退出并降级 manual；不得把旧 report.md 当作本次成功
+
+**x-session 的特殊处理**：
+- 帖子 URL（`https://x.com/<user>/status/<id>`、`https://twitter.com/<user>/status/<id>`，可带 `/analytics` 或查询参数）或裸 tweet ID → adapter 自动提取 tweet ID
+- 依赖 **`agent-browser` CLI**（无需 Python Playwright / 第三方 pip 依赖）；首次使用需先安装 `agent-browser`（`npm i -g agent-browser && agent-browser install`）
+- 调用前确认内容项目存在持久化登录态 `.auth-x/`；不存在或登录态过期时，提示先运行 `python <adapter>/review.py login` 完成登录
+- **本人帖子**抓取公开指标 + `/analytics` 作者私密指标 + top replies；**他人公开帖子**自动跳过 `/analytics`，优雅降级为公开指标 + top replies
+- 界面支持中/英文（EN/ZH）标签；万一某项解析缺失，检查 `.cheat-cache/x-session-debug/post_<id>.json`（不写入 skill repo）
 
 **bilibili-stat 的特殊处理**：
 - 视频 URL（`https://www.bilibili.com/video/<BV号>` 或 b23.tv 短链）或直接给 BV 号 → adapter 自动提取 BV 号
