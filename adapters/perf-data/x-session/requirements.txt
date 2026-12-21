@@ -1,0 +1,3 @@
+# x-session has zero third-party Python dependencies (pure Python 3 stdlib).
+# Browser automation is powered by the `agent-browser` CLI:
+#   npm i -g agent-browser && agent-browser install
